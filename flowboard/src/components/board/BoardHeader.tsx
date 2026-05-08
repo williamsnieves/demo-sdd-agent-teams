@@ -1,17 +1,31 @@
 import { useRef, useState } from 'react'
 import { useBoardStore } from '../../store/useBoardStore'
+import { useUIStore } from '../../store/useUIStore'
 import type { Board } from '../../types'
 import DeleteBoardModal from '../modals/DeleteBoardModal'
+import FilterPanel from './FilterPanel'
+import SortMenu from './SortMenu'
 
 interface Props { board: Board }
 
 export default function BoardHeader({ board }: Props) {
   const renameBoard = useBoardStore((s) => s.renameBoard)
 
+  const filterPriorities = useUIStore((s) => s.filterPriorities)
+  const filterText = useUIStore((s) => s.filterText)
+  const sortMode = useUIStore((s) => s.sortMode)
+  const viewMode = useUIStore((s) => s.viewMode)
+  const setViewMode = useUIStore((s) => s.setViewMode)
+
   const [isEditing, setIsEditing] = useState(false)
   const [draftName, setDraftName] = useState(board.name)
   const [nameError, setNameError] = useState('')
   const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [showFilter, setShowFilter] = useState(false)
+  const [showSort, setShowSort] = useState(false)
+
+  const isFilterActive = filterPriorities.size > 0 || filterText !== ''
+  const isSortActive = sortMode !== 'position'
 
   // Prevents blur from committing after Escape is pressed
   const cancelledRef = useRef(false)
@@ -90,9 +104,30 @@ export default function BoardHeader({ board }: Props) {
       </div>
 
       <div className="flex gap-2">
-        <button className="text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50">Filter</button>
-        <button className="text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50">Sort</button>
-        <button className="text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50">Board View</button>
+        <div className="relative">
+          <button
+            onClick={() => { setShowFilter((v) => !v); setShowSort(false) }}
+            className={`text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50 ${isFilterActive ? 'ring-2 ring-blue-400' : ''}`}
+          >
+            Filter
+          </button>
+          {showFilter && <FilterPanel onClose={() => setShowFilter(false)} />}
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => { setShowSort((v) => !v); setShowFilter(false) }}
+            className={`text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50 ${isSortActive ? 'ring-2 ring-blue-400' : ''}`}
+          >
+            Sort
+          </button>
+          {showSort && <SortMenu onClose={() => setShowSort(false)} />}
+        </div>
+        <button
+          onClick={() => setViewMode(viewMode === 'kanban' ? 'list' : 'kanban')}
+          className={`text-sm text-gray-500 border rounded-lg px-3 py-1 hover:bg-gray-50 ${viewMode === 'list' ? 'ring-2 ring-blue-400' : ''}`}
+        >
+          {viewMode === 'list' ? 'Board View' : 'List View'}
+        </button>
         <button
           onClick={() => setShowDeleteModal(true)}
           className="text-sm text-red-500 border border-red-200 rounded-lg px-3 py-1 hover:bg-red-50"

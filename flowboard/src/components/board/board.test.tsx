@@ -125,15 +125,15 @@ describe('Board header shows breadcrumb and board title', () => {
     expect(screen.getByRole('button', { name: /sort/i })).toBeInTheDocument()
   })
 
-  it('renders a Board View button', () => {
-    // Arrange
+  it('renders a view mode toggle button', () => {
+    // Arrange — default viewMode is 'kanban' so button reads "List View"
     const board = makeBoard()
 
     // Act
     render(<BoardHeader board={board} />)
 
-    // Assert
-    expect(screen.getByRole('button', { name: /board view/i })).toBeInTheDocument()
+    // Assert — button present (label is "List View" in kanban mode, "Board View" in list mode)
+    expect(screen.getByRole('button', { name: /list view|board view/i })).toBeInTheDocument()
   })
 })
 
