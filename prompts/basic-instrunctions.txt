@@ -1,0 +1,55 @@
+
+1. 
+
+we are going to build a kanban app but first we need to follow specs and we are going to use this instructions '/Users/williansnieves/Documents/tech-bite-openspec/demo-openspec/prompts/kick-off-openspec_metaprompt.md' and also keep in mind this step by step guide '/Users/williansnieves/Documents/tech-bite-openspec/demo-openspec/prompts/openspec-step-by-step-guide.md', I have applied openspec init manually and I'd like to start creating specs using exploratory mode just for the first one I will execute the command opsx:explore and opsx:continue till we have all artifacts created and validated then we will continue with creation of pending specs using fast forward , Once all specs are created I will let you know to start the implementation.
+
+
+2.
+
+
+/opsx:new flowboard-mvp-foundation
+/opsx:explore flowboard-mvp-foundation
+
+
+We are building a Kanban MVP app called FlowBoard.
+
+  Context scope for this change (flowboard-mvp-foundation):
+
+  IN SCOPE:
+  - Board create, list, and open
+  - Default columns: Todo / Doing / Done (created automatically per board)
+  - Task CRUD (create, read, update, delete)
+  - Move and reorder tasks across columns
+  - Local-first persistence (no backend required)
+  - Deterministic validation behavior for tasks and boards
+
+  OUT OF SCOPE:
+  - Drag-and-drop interaction (separate spec)
+  - Board rename/delete (separate spec)
+  - Task priority and due dates (separate spec)
+  - Authentication, backend API, notifications, reminders
+
+  CONSTRAINTS:
+  - This is spec-only (no implementation yet)
+  - App is local-first — all state persists in browser storage
+  - No external services or remote API calls
+  - React + TypeScript + Vite is the assumed target stack
+
+  Help me explore and shape the requirements, acceptance scenarios, and artifact direction for this
+  foundation change.
+
+
+/opsx:continue flowboard-mvp-foundation
+
+  Continue generating and refining all remaining artifacts for flowboard-mvp-foundation.                   
+                                                                                                           
+  Improve the result by ensuring:                                                                          
+  - All acceptance scenarios are deterministic and testable (use AAA pattern where applicable)             
+  - Task schema includes: id, title, description, columnId, boardId, order                                 
+  - Column schema includes: id, name, boardId, order                                                       
+  - Board schema includes: id, name, createdAt                                                             
+  - Each user story maps to at least one acceptance scenario                                               
+  - Local persistence behavior is explicitly described (read/write on state change)                        
+  - Edge cases are covered: empty board, board with no tasks, invalid task move                            
+                                                                                                           
+  Generate all artifacts completely — design doc, delta spec, and tasks.

@@ -1,0 +1,8 @@
+vi ~/.claude/settings.json
+vi ~/.tmux.conf
+
+
+
+tmux new-session -s claude-work
+tmux kill-session -t claude-work
+
