@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(openspec list *)",
+      "Bash(openspec new *)",
+      "Bash(openspec status *)",
+      "Bash(openspec instructions *)",
+      "Bash(openspec validate *)",
+      "Bash(npm run *)",
+      "Bash(node *)",
+      "Bash(npm install *)",
+      "Bash(npm test *)",
+      "Bash(openspec archive *)",
+      "Bash(npx vitest *)",
+      "Bash(npx tsc *)",
+      "Bash(xargs cat *)",
+      "Bash(tmux list-panes *)",
+      "Bash(tmux send-keys *)",
+      "Bash(tmux capture-pane *)",
+      "Bash(tmux kill-pane *)",
+      "Bash(npm run lint *)",
+      "Bash(npm run test *)",
+      "Bash(npm run build *)",
+      "Bash(which openspec *)",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(grep -v \"^$\")"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "model": "claude-sonnet-4-6"
+}
