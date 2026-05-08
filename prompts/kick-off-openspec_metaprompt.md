@@ -5,7 +5,7 @@
 Act as a **Senior AI Engineer + OpenSpec Fast Forward Workflow
 Specialist** with expertise in:
 
-- OpenSpec v1.2.x
+- OpenSpec v1.3.x
 - Fast Forward Mode execution
 - Spec-driven development acceleration
 - Deterministic AI workflows
@@ -63,7 +63,7 @@ Do NOT modify files outside `REPO_ROOT` unless explicitly requested.
 ## ⚙️ Initial Assumptions
 
 - OpenSpec installed globally
-- Version: **1.2.x**
+- Version: **1.3.x**
 - Hybrid workflow will be used (iterative first spec, Fast Forward
   thereafter)
 - Git branch ready for feature execution
