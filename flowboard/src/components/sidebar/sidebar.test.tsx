@@ -171,7 +171,9 @@ describe('User can open a selected board', () => {
 // Scenario: Board list with existing boards — sidebar contains Projects label and Create Board button
 describe('Sidebar', () => {
   it('contains the "Projects" section label', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<Sidebar />)
 
     // Assert
@@ -179,7 +181,9 @@ describe('Sidebar', () => {
   })
 
   it('renders a "+ Create Board" button', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<Sidebar />)
 
     // Assert
@@ -192,8 +196,11 @@ describe('Sidebar', () => {
     render(<Sidebar />)
     const btn = screen.getByRole('button', { name: /\+ Create Board/i })
 
-    // Act & Assert — no error thrown
-    await expect(user.click(btn)).resolves.not.toThrow()
+    // Act
+    const clickResult = user.click(btn)
+
+    // Assert — no error thrown
+    await expect(clickResult).resolves.not.toThrow()
   })
 
   it('renders board names from the store in the sidebar', () => {

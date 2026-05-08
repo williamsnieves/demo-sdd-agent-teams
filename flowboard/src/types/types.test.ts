@@ -18,7 +18,9 @@ describe('Domain data model', () => {
         createdAt: new Date().toISOString(),
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(board.id).toBe('abc-123')
       expect(board.name).toBe('Sprint Board')
       expect(board.color).toBe('blue')
@@ -35,7 +37,9 @@ describe('Domain data model', () => {
         createdAt: new Date().toISOString(),
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(board.description).toBe('Q4 marketing tasks')
     })
 
@@ -48,7 +52,9 @@ describe('Domain data model', () => {
         createdAt: new Date().toISOString(),
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(board.description).toBeUndefined()
     })
 
@@ -56,7 +62,9 @@ describe('Domain data model', () => {
       // Arrange
       const colors: BoardColor[] = ['blue', 'dark', 'green', 'red', 'orange']
 
-      // Act & Assert
+      // Act
+
+      // Assert
       colors.forEach(color => {
         const board: Board = {
           id: `id-${color}`,
@@ -73,7 +81,9 @@ describe('Domain data model', () => {
 
   describe('BoardColor type and BOARD_COLORS map', () => {
     it('BOARD_COLORS contains exactly 5 entries', () => {
-      // Arrange & Act
+      // Arrange
+
+      // Act
       const keys = Object.keys(BOARD_COLORS)
 
       // Assert
@@ -84,7 +94,9 @@ describe('Domain data model', () => {
       // Arrange
       const expectedColors: BoardColor[] = ['blue', 'dark', 'green', 'red', 'orange']
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expectedColors.forEach(color => {
         expect(BOARD_COLORS).toHaveProperty(color)
       })
@@ -94,7 +106,9 @@ describe('Domain data model', () => {
       // Arrange
       const expectedColors: BoardColor[] = ['blue', 'dark', 'green', 'red', 'orange']
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expectedColors.forEach(color => {
         const cssClass = BOARD_COLORS[color]
         expect(typeof cssClass).toBe('string')
@@ -127,7 +141,9 @@ describe('Domain data model', () => {
         position: 0,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(column.name).toBe('Todo')
       expect(column.position).toBe(0)
       expect(column.boardId).toBe('board-1')
@@ -142,7 +158,9 @@ describe('Domain data model', () => {
         position: 1,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(column.name).toBe('Doing')
       expect(column.position).toBe(1)
     })
@@ -156,7 +174,9 @@ describe('Domain data model', () => {
         position: 2,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(column.name).toBe('Done')
       expect(column.position).toBe(2)
     })
@@ -178,7 +198,9 @@ describe('Domain data model', () => {
         updatedAt: now,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(task.id).toBe('task-1')
       expect(task.title).toBe('Write tests')
       expect(task.position).toBe(0)
@@ -200,7 +222,9 @@ describe('Domain data model', () => {
         updatedAt: now,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(task.description).toBe('Check the diff carefully')
     })
 
@@ -217,7 +241,9 @@ describe('Domain data model', () => {
         updatedAt: now,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(task.description).toBeUndefined()
     })
 
@@ -234,7 +260,9 @@ describe('Domain data model', () => {
         updatedAt: now,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(task.position).toBe(3)
     })
   })
@@ -252,7 +280,9 @@ describe('Domain data model', () => {
         activeBoardId: null,
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(state.version).toBe('1')
       expect(state.boards).toHaveLength(0)
       expect(state.columns).toHaveLength(0)
@@ -270,7 +300,9 @@ describe('Domain data model', () => {
         activeBoardId: 'board-abc',
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(state.activeBoardId).toBe('board-abc')
     })
 
@@ -289,6 +321,7 @@ describe('Domain data model', () => {
         boardId: 'b1',
         columnId: 'c1',
         title: 'First task',
+        priority: 'medium',
         position: 0,
         createdAt: now,
         updatedAt: now,
@@ -301,7 +334,9 @@ describe('Domain data model', () => {
         activeBoardId: 'b1',
       }
 
-      // Act & Assert
+      // Act
+
+      // Assert
       expect(state.boards).toHaveLength(1)
       expect(state.columns).toHaveLength(1)
       expect(state.tasks).toHaveLength(1)

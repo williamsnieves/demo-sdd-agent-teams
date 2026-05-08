@@ -26,6 +26,15 @@ export interface Column {
   position: 0 | 1 | 2
 }
 
+// 6.1 — Priority type and styles
+export type Priority = 'low' | 'medium' | 'high'
+
+export const PRIORITY_STYLES: Record<Priority, string> = {
+  low: 'bg-green-100 text-green-700',
+  medium: 'bg-yellow-100 text-yellow-700',
+  high: 'bg-red-100 text-red-700',
+}
+
 // 2.4 — Task interface
 export interface Task {
   id: string
@@ -33,6 +42,8 @@ export interface Task {
   columnId: string
   title: string
   description?: string
+  priority: Priority
+  dueDate?: string
   position: number
   createdAt: string
   updatedAt: string

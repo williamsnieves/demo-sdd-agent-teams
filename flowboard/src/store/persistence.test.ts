@@ -3,20 +3,30 @@
 
 import { act } from '@testing-library/react'
 import { useBoardStore } from './useBoardStore'
+import type { Board, Column, Task } from '../types'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Shape of what Zustand persist actually writes to localStorage (state envelope). */
+interface PersistedState {
+  version: string
+  boards: Board[]
+  columns: Column[]
+  tasks: Task[]
+  activeBoardId: string | null
+}
 
 /**
  * Zustand persist stores: { state: <AppState>, version: <number> }
  * Our app's version field lives inside `state.version`.
  * Returns `null` if nothing is stored yet.
  */
-function getPersistedState(): Record<string, unknown> | null {
+function getPersistedState(): PersistedState | null {
   const raw = localStorage.getItem('flowboard_state')
   if (!raw) return null
-  const parsed = JSON.parse(raw)
+  const parsed = JSON.parse(raw) as { state: PersistedState }
   // Zustand v5 persist envelope: { state: {...}, version: 0 }
-  return (parsed.state ?? parsed) as Record<string, unknown>
+  return (parsed.state ?? parsed) as PersistedState
 }
 
 function resetStore() {
@@ -31,6 +41,7 @@ function resetStore() {
 
 async function rehydrate() {
   await act(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Zustand persist.rehydrate() is not part of the public typed API
     await (useBoardStore as any).persist.rehydrate()
   })
 }
@@ -60,7 +71,7 @@ describe('Application state persists to localStorage on every mutation', () => {
 
     // Assert
     expect(state).not.toBeNull()
-    expect((state!.boards as any[]).some((b: any) => b.name === 'Sprint Board')).toBe(true)
+    expect(state!.boards.some(b => b.name === 'Sprint Board')).toBe(true)
   })
 
   it('State written after board creation — board and 3 default columns present in storage', () => {
@@ -70,12 +81,11 @@ describe('Application state persists to localStorage on every mutation', () => {
 
     // Assert
     const state = getPersistedState()!
-    const boards = state.boards as any[]
-    const columns = state.columns as any[]
+    const { boards, columns } = state
     expect(boards).toHaveLength(1)
     expect(boards[0].name).toBe('My Board')
     expect(columns).toHaveLength(3)
-    expect(columns.map((c: any) => c.name).sort()).toEqual(['Doing', 'Done', 'Todo'])
+    expect(columns.map(c => c.name).sort()).toEqual(['Doing', 'Done', 'Todo'])
   })
 
   it('State written after task creation — new task reflected in localStorage immediately', () => {
@@ -88,9 +98,8 @@ describe('Application state persists to localStorage on every mutation', () => {
 
     // Assert
     const state = getPersistedState()!
-    const tasks = state.tasks as any[]
-    expect(tasks).toHaveLength(1)
-    expect(tasks[0].title).toBe('New task')
+    expect(state.tasks).toHaveLength(1)
+    expect(state.tasks[0].title).toBe('New task')
   })
 
   it('State written after task movement — updated columnId and positions in localStorage', () => {
@@ -107,10 +116,9 @@ describe('Application state persists to localStorage on every mutation', () => {
 
     // Assert
     const state = getPersistedState()!
-    const tasks = state.tasks as any[]
-    const moved = tasks.find((t: any) => t.id === task.id)
-    expect(moved.columnId).toBe(doingCol.id)
-    expect(moved.position).toBe(0)
+    const moved = state.tasks.find(t => t.id === task.id)
+    expect(moved?.columnId).toBe(doingCol.id)
+    expect(moved?.position).toBe(0)
   })
 
   it('writes to localStorage after deleteTask', () => {
@@ -125,8 +133,7 @@ describe('Application state persists to localStorage on every mutation', () => {
 
     // Assert
     const state = getPersistedState()!
-    const tasks = state.tasks as any[]
-    expect(tasks).toHaveLength(0)
+    expect(state.tasks).toHaveLength(0)
   })
 })
 
@@ -253,6 +260,21 @@ describe('Application restores full state from localStorage on load', () => {
     expect(boards).toHaveLength(0)
     expect(columns).toHaveLength(0)
     expect(tasks).toHaveLength(0)
+    expect(activeBoardId).toBeNull()
+  })
+
+  it('deleted board is absent after rehydration — persisted state reflects post-delete', async () => {
+    // Arrange
+    act(() => { useBoardStore.getState().createBoard('To Delete', undefined, 'blue') })
+    const board = useBoardStore.getState().boards[0]
+    act(() => { useBoardStore.getState().deleteBoard(board.id) })
+
+    // Act — simulate page refresh via rehydration
+    await rehydrate()
+
+    // Assert
+    const { boards, activeBoardId } = useBoardStore.getState()
+    expect(boards.find(b => b.id === board.id)).toBeUndefined()
     expect(activeBoardId).toBeNull()
   })
 })

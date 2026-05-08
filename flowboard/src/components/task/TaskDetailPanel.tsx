@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useBoardStore } from '../../store/useBoardStore'
 import { useUIStore } from '../../store/useUIStore'
+import type { Priority } from '../../types'
 
 export default function TaskDetailPanel() {
   const selectedTaskId = useUIStore((s) => s.selectedTaskId)
@@ -19,14 +20,19 @@ export default function TaskDetailPanel() {
   const [description, setDescription] = useState('')
   const [status, setStatus] = useState<'Todo' | 'Doing' | 'Done'>('Todo')
   const [titleError, setTitleError] = useState('')
+  const [priority, setPriority] = useState<Priority>('medium')
+  const [dueDate, setDueDate] = useState('')
 
   useEffect(() => {
     if (task) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional form state sync when selected task ID changes
       setTitle(task.title)
       setDescription(task.description ?? '')
       const col = columns.find((c) => c.id === task.columnId)
       setStatus((col?.name ?? 'Todo') as 'Todo' | 'Doing' | 'Done')
       setTitleError('')
+      setPriority(task.priority)
+      setDueDate(task.dueDate ?? '')
     }
   }, [task?.id])
 
@@ -43,7 +49,12 @@ export default function TaskDetailPanel() {
     }
     if (!task) return
 
-    updateTask(task.id, { title: title.trim(), description: description.trim() || undefined })
+    updateTask(task.id, {
+      title: title.trim(),
+      description: description.trim() || undefined,
+      priority,
+      dueDate: dueDate || undefined,
+    })
 
     const currentCol = columns.find((c) => c.id === task.columnId)
     if (currentCol && currentCol.name !== status) {
@@ -114,6 +125,7 @@ export default function TaskDetailPanel() {
                   Status
                 </label>
                 <select
+                  aria-label="Status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as 'Todo' | 'Doing' | 'Done')}
                   className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
@@ -122,6 +134,37 @@ export default function TaskDetailPanel() {
                   <option value="Doing">Doing</option>
                   <option value="Done">Done</option>
                 </select>
+              </div>
+
+              {/* 6.5 — Priority */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                  Priority
+                </label>
+                <select
+                  aria-label="Priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as Priority)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                >
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                </select>
+              </div>
+
+              {/* 6.6 — Due date */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                  Due date
+                </label>
+                <input
+                  type="date"
+                  aria-label="Due date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                />
               </div>
 
               {/* 10.5 — Description */}

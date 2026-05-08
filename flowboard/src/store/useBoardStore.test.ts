@@ -106,7 +106,9 @@ describe('User can create a named board', () => {
 // Scenario: Default columns present after board creation
 describe('New board initialises with default columns', () => {
   it('creates exactly 3 columns after board creation', () => {
-    // Arrange + Act
+    // Arrange
+
+    // Act
     const { board } = buildBoard()
 
     // Assert
@@ -116,7 +118,9 @@ describe('New board initialises with default columns', () => {
   })
 
   it('creates a Todo column at position 0 belonging to the board', () => {
-    // Arrange + Act
+    // Arrange
+
+    // Act
     const { board } = buildBoard()
 
     // Assert
@@ -127,7 +131,9 @@ describe('New board initialises with default columns', () => {
   })
 
   it('creates a Doing column at position 1 belonging to the board', () => {
-    // Arrange + Act
+    // Arrange
+
+    // Act
     const { board } = buildBoard()
 
     // Assert
@@ -138,7 +144,9 @@ describe('New board initialises with default columns', () => {
   })
 
   it('creates a Done column at position 2 belonging to the board', () => {
-    // Arrange + Act
+    // Arrange
+
+    // Act
     const { board } = buildBoard()
 
     // Assert
@@ -389,7 +397,7 @@ describe('User can move a task between columns via the Status dropdown', () => {
 
   it("changes the moved task's columnId to the target column", () => {
     // Arrange
-    const { todoCol, doingCol } = setupForMove()
+    const { doingCol } = setupForMove()
     const taskB = useBoardStore.getState().tasks.find(t => t.title === 'Task B')!
 
     // Act
@@ -422,7 +430,7 @@ describe('User can move a task between columns via the Status dropdown', () => {
 
   it('appends moved task at the bottom of the target column', () => {
     // Arrange
-    const { todoCol, doingCol } = setupForMove()
+    const { doingCol } = setupForMove()
     buildTasks(doingCol.id, ['Existing Doing task'])
     const taskA = useBoardStore.getState().tasks.find(t => t.title === 'Task A')!
 

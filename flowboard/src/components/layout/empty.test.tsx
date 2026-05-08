@@ -17,7 +17,9 @@ beforeEach(() => {
 // Requirement: Empty home state prompts user to create their first board
 describe('Empty home state prompts user to create their first board', () => {
   it('renders "No boards yet" heading', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<EmptyHomeState />)
 
     // Assert
@@ -25,7 +27,9 @@ describe('Empty home state prompts user to create their first board', () => {
   })
 
   it('renders subtitle text', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<EmptyHomeState />)
 
     // Assert
@@ -33,7 +37,9 @@ describe('Empty home state prompts user to create their first board', () => {
   })
 
   it('renders a "Create Board" CTA button', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<EmptyHomeState />)
 
     // Assert

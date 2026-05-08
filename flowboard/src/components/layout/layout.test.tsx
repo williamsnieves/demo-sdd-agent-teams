@@ -1,7 +1,7 @@
 // Requirement: App layout shell
 // Scenario: Sidebar and MainContent render in correct layout structure
 
-import { render, screen } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import App from '../../App'
 import Sidebar from './Sidebar'
 import MainContent from './MainContent'
@@ -10,7 +10,9 @@ import MainContent from './MainContent'
 
 describe('App layout shell', () => {
   it('renders without crashing', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = render(<App />)
 
     // Assert
@@ -57,7 +59,9 @@ describe('App layout shell', () => {
 // Scenario: Sidebar renders with correct Tailwind structure
 describe('Sidebar', () => {
   it('renders an <aside> element', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = render(<Sidebar />)
 
     // Assert
@@ -104,7 +108,9 @@ describe('Sidebar', () => {
 // Scenario: MainContent renders with correct Tailwind structure
 describe('MainContent', () => {
   it('renders a <main> element', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = render(<MainContent />)
 
     // Assert

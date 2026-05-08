@@ -150,7 +150,9 @@ describe('Tasks display in defined position order within a column', () => {
 // Requirement: User can create a task with a required title
 describe('User can create a task with a required title via quick-add', () => {
   it('renders a "+ Add Task" button', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     render(<AddTaskButton columnId="c1" />)
 
     // Assert

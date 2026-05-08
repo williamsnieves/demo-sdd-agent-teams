@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Board, Column, Task, AppState, BoardColor } from '../types'
+import type { Board, Column, Task, AppState, BoardColor, Priority } from '../types'
 
 // ─── 3.9 Pure helper ─────────────────────────────────────────────────────────
 // Sorts tasks in `columnId` by current position and reassigns 0..N-1;
@@ -18,8 +18,10 @@ function renumberColumn(tasks: Task[], columnId: string): Task[] {
 interface BoardActions {
   createBoard: (name: string, description: string | undefined, color: BoardColor) => void
   setActiveBoard: (boardId: string) => void
-  createTask: (columnId: string, title: string) => void
-  updateTask: (taskId: string, changes: Partial<Pick<Task, 'title' | 'description'>>) => void
+  renameBoard: (boardId: string, name: string) => void
+  deleteBoard: (boardId: string) => void
+  createTask: (columnId: string, title: string, priority?: Priority, dueDate?: string) => void
+  updateTask: (taskId: string, changes: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'dueDate'>>) => void
   deleteTask: (taskId: string) => void
   moveTask: (taskId: string, targetColumnId: string) => void
   reorderTask: (taskId: string, direction: 'up' | 'down') => void
@@ -63,9 +65,35 @@ export const useBoardStore = create<AppState & BoardActions>()(
       // 3.3 — setActiveBoard
       setActiveBoard: (boardId) => set({ activeBoardId: boardId }),
 
+      // 1.1 — renameBoard
+      renameBoard: (boardId, name) => {
+        if (!name.trim()) return
+        set((state) => ({
+          boards: state.boards.map((b) =>
+            b.id === boardId ? { ...b, name } : b
+          ),
+        }))
+      },
+
+      // 1.2 — deleteBoard
+      deleteBoard: (boardId) => {
+        set((state) => {
+          const remaining = state.boards.filter((b) => b.id !== boardId)
+          return {
+            boards: remaining,
+            columns: state.columns.filter((c) => c.boardId !== boardId),
+            tasks: state.tasks.filter((t) => t.boardId !== boardId),
+            activeBoardId: remaining[0]?.id ?? null,
+          }
+        })
+      },
+
       // 3.4 — createTask
-      createTask: (columnId, title) => {
+      createTask: (columnId, title, priority, dueDate) => {
         const now = new Date().toISOString()
+        const validPriorities: Priority[] = ['low', 'medium', 'high']
+        const resolvedPriority: Priority =
+          priority && validPriorities.includes(priority) ? priority : 'medium'
         set((state) => {
           const position = state.tasks.filter((t) => t.columnId === columnId).length
           const boardId = state.columns.find((c) => c.id === columnId)?.boardId ?? ''
@@ -74,6 +102,8 @@ export const useBoardStore = create<AppState & BoardActions>()(
             boardId,
             columnId,
             title,
+            priority: resolvedPriority,
+            dueDate: dueDate && !isNaN(new Date(dueDate).getTime()) ? dueDate : undefined,
             position,
             createdAt: now,
             updatedAt: now,
@@ -165,6 +195,16 @@ export const useBoardStore = create<AppState & BoardActions>()(
         } catch { /* ignore parse errors */ }
         if (!hydratedState || storedVersion !== '1') {
           useBoardStore.setState({ ...initialState })
+        } else {
+          // Backfill missing priority/dueDate on legacy tasks
+          const backfilled = hydratedState.tasks.map((t) => ({
+            ...t,
+            priority: (['low', 'medium', 'high'] as Priority[]).includes(t.priority as Priority)
+              ? t.priority
+              : 'medium' as Priority,
+            dueDate: t.dueDate || undefined,
+          }))
+          useBoardStore.setState({ tasks: backfilled })
         }
       },
     }

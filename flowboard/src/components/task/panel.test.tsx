@@ -1,7 +1,7 @@
 // Requirement: User can view and edit a task via the right-side detail panel
 // Scenario: Panel open/close, title edit, status change, description, reorder, save, delete
 
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useBoardStore } from '../../store/useBoardStore'
 import { useUIStore } from '../../store/useUIStore'
@@ -20,6 +20,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     boardId: 'b1',
     columnId: 'c1',
     title: 'Sample Task',
+    priority: 'medium',
     position: 0,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -52,7 +53,9 @@ beforeEach(() => {
 // Requirement: Panel slides in when a task is selected
 describe('Panel slides in when a task is selected', () => {
   it('panel has translate-x-full when no task is selected (hidden)', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = setup({ selectedTaskId: null })
     const panel = container.querySelector('.fixed.right-0.w-96') as HTMLElement
 
@@ -61,7 +64,9 @@ describe('Panel slides in when a task is selected', () => {
   })
 
   it('panel has translate-x-0 when a task is selected (visible)', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = setup({ selectedTaskId: 'task-abcdef01' })
     const panel = container.querySelector('.fixed.right-0.w-96') as HTMLElement
 
@@ -70,7 +75,9 @@ describe('Panel slides in when a task is selected', () => {
   })
 
   it('shows task reference in panel header', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     setup({ selectedTaskId: 'task-abcdef01' })
 
     // Assert — FB- prefix + first 8 chars of id in uppercase
@@ -95,7 +102,9 @@ describe('Panel slides in when a task is selected', () => {
 // Requirement: Task title, status, and description are pre-filled from store
 describe('Task title, status, and description are pre-filled from store', () => {
   it('title input is pre-filled with task title', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     setup({ tasks: [makeTask({ title: 'My Task Title' })], selectedTaskId: 'task-abcdef01' })
 
     // Assert
@@ -104,7 +113,9 @@ describe('Task title, status, and description are pre-filled from store', () => 
   })
 
   it('status dropdown is pre-selected to current column name', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     setup({
       tasks: [makeTask({ columnId: 'c2' })],
       columns: [
@@ -116,12 +127,14 @@ describe('Task title, status, and description are pre-filled from store', () => 
     })
 
     // Assert
-    const select = screen.getByRole('combobox') as HTMLSelectElement
+    const select = screen.getByRole('combobox', { name: /status/i }) as HTMLSelectElement
     expect(select.value).toBe('Doing')
   })
 
   it('description textarea is pre-filled with task description', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     setup({
       tasks: [makeTask({ description: 'Existing description' })],
       selectedTaskId: 'task-abcdef01',
@@ -137,7 +150,9 @@ describe('Task title, status, and description are pre-filled from store', () => 
 // Requirement: User can reorder tasks within a column via Up/Down buttons
 describe('User can reorder tasks within a column via Up/Down buttons', () => {
   it('Up button is disabled when task is at position 0', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     setup({ tasks: [makeTask({ position: 0 })], selectedTaskId: 'task-abcdef01' })
 
     // Assert
@@ -146,6 +161,8 @@ describe('User can reorder tasks within a column via Up/Down buttons', () => {
 
   it('Down button is disabled when task is at the last position', () => {
     // Arrange — one task at position 0 (last position)
+
+    // Act
     setup({ tasks: [makeTask({ position: 0 })], selectedTaskId: 'task-abcdef01' })
 
     // Assert
@@ -158,6 +175,8 @@ describe('User can reorder tasks within a column via Up/Down buttons', () => {
       makeTask({ id: 'task-abcdef01', position: 1, columnId: 'c1' }),
       makeTask({ id: 'other-task-xx', position: 0, columnId: 'c1' }),
     ]
+
+    // Act
     setup({ tasks, selectedTaskId: 'task-abcdef01' })
 
     // Assert
@@ -179,6 +198,23 @@ describe('User can reorder tasks within a column via Up/Down buttons', () => {
     // Assert — task-abcdef01 now at position 0
     const updated = useBoardStore.getState().tasks.find((t) => t.id === 'task-abcdef01')
     expect(updated?.position).toBe(0)
+  })
+
+  it('clicking Down swaps position with the task below it', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    const tasks = [
+      makeTask({ id: 'task-abcdef01', position: 0, columnId: 'c1' }),
+      makeTask({ id: 'other-task-xx', position: 1, columnId: 'c1' }),
+    ]
+    setup({ tasks, selectedTaskId: 'task-abcdef01' })
+
+    // Act
+    await user.click(screen.getByRole('button', { name: /move down/i }))
+
+    // Assert — task-abcdef01 now at position 1
+    const updated = useBoardStore.getState().tasks.find((t) => t.id === 'task-abcdef01')
+    expect(updated?.position).toBe(1)
   })
 })
 
@@ -246,7 +282,7 @@ describe('User can save, cancel, or delete a task from the panel', () => {
     // Arrange
     const user = userEvent.setup()
     setup({ selectedTaskId: 'task-abcdef01' })
-    const select = screen.getByRole('combobox')
+    const select = screen.getByRole('combobox', { name: /status/i })
 
     // Act
     await user.selectOptions(select, 'Doing')
@@ -305,7 +341,9 @@ describe('User can save, cancel, or delete a task from the panel', () => {
 // Requirement: Clicking the backdrop closes the panel
 describe('Clicking the backdrop closes the panel', () => {
   it('backdrop div is rendered when panel is open', () => {
-    // Arrange & Act
+    // Arrange
+
+    // Act
     const { container } = setup({ selectedTaskId: 'task-abcdef01' })
 
     // Assert — there is a fixed inset-0 backdrop behind the panel
